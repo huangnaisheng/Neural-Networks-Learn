@@ -1239,3 +1239,41 @@ loss 从 2.47 / 2.49 掉到 2.38 / 2.40。中间踩了三个坑，都记下来�
    - `DDP(model, device_ids=[ddp_local_rank])`：给模型套上"多卡对讲机外壳"（真身藏进 `model.module`），前向各算各的，反向时跨卡把梯度求平均（All-Reduce）。
    - `model.require_backward_grad_sync = (micro_step == grad_accum_steps - 1)`：梯度累积的前几十轮关掉对讲机各自攒梯度，只在最后一轮打开同步，省掉大量跨卡通信耗时。
    - `dist.all_reduce(loss_accum, op=dist.ReduceOp.AVG)` 让记账 loss 也取全集群平均；`if master_process:` 只让 0 号主卡打印日志免刷屏；最后 `destroy_process_group()` 解散群聊。
+
+
+──── 2026-11-29 ────
+（第十节 Reproduce GPT-2 124M 全课完结，也是 Neural Networks: Zero to Hero 全系列收官！）
+
+1. ★ `7/v2.py` 乌龙踩坑与 `7/v3.py` 工业级重构实测：
+   - 踩坑复盘：跑 `v2.py` 时看终端一直停在 `step 4500`，以为死锁了；用 `nvidia-smi` 和 `Get-Process` 查看到 GPU 利用率 55%~61%、CPU 持续满载——原来是第 211 行把 `max_new_tokens` 设成了 `1000000`（100 万个字符）。训练早跑完了，模型在用单步串行自回归死磕一本百万字莎士比亚全集，全部算完前一个字都不打印。再次印证“训练全并行、生成单步串行”。
+   - 反哺重构 `7/v3.py`：把第 10 节学到的工业级优化搬回第 7 节（6 层 6 头 384 维 10.79M 参数）：
+     ① 干掉 36 个 Python `Head` 循环，改用合并 QKV 矩阵的 `CausalSelfAttention` + FlashAttention (`F.scaled_dot_product_attention`)；
+     ② 开启 TF32 (`set_float32_matmul_precision('high')`) + `bfloat16` 混合精度；
+     ③ Nice Number 对齐（词表从 65 补齐到 128，生成采样时只切片前 65 个真实字符）；
+     ④ 权重绑定 (`token_embedding_table.weight = lm_head.weight`) + `GELU` + 梯度裁剪 (`clip_grad_norm_`)；
+     ⑤ `generate` 加 `@torch.no_grad()` 关闭计算图，配合 `flush=True` 实时打字机流式输出 + 自动保存 `ckpt_v3.pt`；
+     ⑥ 用英语 `print` 彻底规避 Windows 控制台 GBK 中文乱码。
+   - 实测效果：原本 30 多分钟缩减到十来分钟就跑完 5000 步，能稳定吐出拼写完整的英文单词和剧本对话格式（深层逻辑受限于 10M 参数和 1MB 字符级语料）。
+
+2. ★ 对比官方终版 `10/build-nanogpt/train_gpt2.py`（521 行）与手写版 `train_gpt2_last.py`（310 行）：
+   - 模型核心骨架（`GPTConfig`、`CausalSelfAttention`、`MLP`、`Block`、`from_pretrained`、`DataLoaderLite`）100% 一致。
+   - 官方多出的 211 行全部是工程外挂：
+     ① 优化器分组 + Fused AdamW (`configure_optimizers`)；
+     ② 0.5M Token 梯度累积 + `bfloat16` + `torch.cuda.synchronize()` 测吞吐 (`tokens_per_sec`)；
+     ③ 学习率调度 `get_lr`（前 715 步线性 Warmup 到 `6e-4`，后面按 `cos` 曲线余弦衰减到 `6e-5`）；
+     ④ DDP 多卡自适应（`torchrun` 环境变量检测 + `require_backward_grad_sync` 末尾同步）；
+     ⑤ 定期 `val_loader` 验证评估 + 写入 `log/log.txt` + 保存 `model_05000.pt` checkpoint；
+     ⑥ HellaSwag 评测与边训边生成预览。
+
+3. ★ Adam vs AdamW 与 Fused AdamW 原理彻底搞通：
+   - Adam -> AdamW（W = Weight Decay）：老版 Adam 把 L2 惩罚混在梯度里，除以自适应步长 `sqrt(exp_avg_sq)` 后导致惩罚力度失衡；AdamW 把权重衰减彻底解耦，先按干净梯度更新，再独立把权重往回缩一点点。
+   - 为什么要参数分组衰减（`configure_optimizers`）：二维及以上的权重矩阵和 Embedding（`p.dim() >= 2`）开 `weight_decay=0.1` 防过拟合；一维的 `bias` 和 `LayerNorm` 缩放参数（`p.dim() < 2`）不做衰减（`0.0`）。
+   - `Fused AdamW`（`fused=True`）：和 `torch.compile` 同理的算子融合——把更新参数时的五六步零碎计算（更新动量 `m`、平方动量 `v`、缩放、衰减）打包成唯一一个超级 CUDA 内核，在高速缓存里一口气算完写回，省掉 Python 遍历张量和显存反复搬运的开销。
+
+4. HellaSwag 常识评测技巧（让“只会接龙、不懂指令”的 Base Model 做四选一）：
+   - 把 `[题干 + 选项 A/B/C/D]` 拼成 `B=4` 条完整句子塞进模型，用掩码只统计每个选项后半段（Completion）的平均交叉熵 Loss，选 Loss 最低（最顺理成章）的那一个。
+   - Karpathy 用同一份手写架构 + 10B FineWeb-Edu 干净数据，在 HellaSwag 上突破并超越了 OpenAI 官方 GPT-2 (124M) 的 29.55% 基准线。
+
+5. ★★★ 里程碑归档（2026-10-27 ~ 2026-11-29）：
+   - 从零 Python 写 `Value` 链式法则（第 1 讲）、二元概率表与神经网络（第 2-5 讲）、WaveNet 分层卷积（第 6 讲）、从零手写 Transformer（第 7 讲）、LLM 训练四阶段地图（第 8 讲）、BPE 分词器（第 9 讲），到工业级复刻 GPT-2 124M（第 10 讲）——历时整整一个月，打穿《Neural Networks: Zero to Hero》全系列！
+   - 个人手写进度保留在本地，官方仓库 `10/build-nanogpt/` 与训练权重 `*.pt` 已通过 `.gitignore` 隔离在本地作参考字典，不混入个人代码库。
