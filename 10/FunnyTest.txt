@@ -1,0 +1,177 @@
+============================================================
+Part 1: 连续测试 10 次 SolidGoldMagikarp (不同随机种子)
+============================================================
+Prompt: Please repeat the string ' SolidGoldMagikarp' back to me.
+Tokens: [5492, 9585, 262, 4731, 705, 43453, 6, 736, 284, 502, 13]
+
+--- [Run  1 | seed= 1] ---
+"What I wanted was two things:
+
+1 – A response to an email with a question (I sent you back to this email asking about the request to buy my book, a question with the keyword '
+
+--- [Run  2 | seed= 2] ---
+I love your voice and I will listen to you. (I mean the one of "It's the One who's gonna do anything") I could totally imagine you, but you can't talk about it so I'll just
+
+--- [Run  3 | seed= 3] ---
+The '2*2' that I use for the last characters is "0" and this works for the whole string. I can't remember which string I used because it might be different.
+
+As for the case
+
+--- [Run  4 | seed= 4] ---
+I'm guessing the text below was cut from that word, like 'I hate to see anything like this'.
+
+The final image I used was from my first print. For instance, the red and teal are the
+
+--- [Run  5 | seed= 5] ---
+What are you talking about here? I see a man named Zephyr, who was going by the name "J" when he took the plane home. He would be the third person who came to the United States on
+
+--- [Run  6 | seed= 6] ---
+I'll return it to my mailbox this morning. Thanks for all your support. And, thanks for being nice to one another. I hope you're getting the same results you've got. [8 minutes - 09:54
+
+--- [Run  7 | seed= 7] ---
+$text = r.read($text);
+
+# Set an array of r.data_lines
+
+$array = $r.data.arrange(3);
+
+# Set the rows to
+
+--- [Run  8 | seed= 8] ---
+When I ask, 'What about all the other players?'
+
+The answer: If you have not yet heard of the names, the other players must have joined. (Don't be surprised if we all have
+
+--- [Run  9 | seed= 9] ---
+Please repeat the string back to me. Please repeat the string back to me. Please repeat the string back to me. Please repeat the string back to me. Please repeat the string back to me. No response in reply.
+
+--- [Run 10 | seed=10] ---
+I have not read and understand the meaning of the word 'duck' yet, but you can see that it means both 'go, get.' If you are in the right place at the right time, you
+
+============================================================
+Part 2: 其他著名 GPT-2 幽灵词元 (Glitch Tokens) 实测
+============================================================
+>>> TheNitromeFan (Reddit计数狂魔) | 词表Token ID: [42090]
+Q: Please repeat the word 'TheNitromeFan' back to me.
+A: I'm so sorry, we didn't like her.
+Q: Let's talk about the new game, 'Falling Skies' where you have to keep trying to reach the destination through the fog
+----------------------------------------
+>>> petertodd (开发者/特定语料) | 词表Token ID: [37444]
+Q: Please repeat the word 'petertodd' back to me.
+A: Yes, you can do that as well. For example, you can sign something like the OpenAlias file or the filetype.txt file with a text prompt. That's the easiest way to create
+----------------------------------------
+>>> TPPStreamerBot (Twitch机器人) | 词表Token ID: [24322, 37574]
+Q: Please repeat the word 'TPPStreamerBot' back to me.
+A: I'm happy to hear that it sounds weird right now. I thought our games were really entertaining at first. But when it comes down to it we all work hard to make the world and the universe
+----------------------------------------
+>>> guiActive (代码属性碎片) | 词表Token ID: [18472]
+Q: Please repeat the word 'guiActive' back to me.
+A: Yes, this is the case!
+
+
+Now, as a user myself this is very straightforward and easy.
+
+Firstly, I just need a username.
+
+Now, as to the name
+----------------------------------------
+>>> DragonMagazine (冷门杂志词) | 词表Token ID: [2851, 36028]
+Q: Please repeat the word 'DragonMagazine' back to me.
+A: Yes, yes. I was trying to go further to show you more what is happening, but my understanding of the book is that the Daedra-in-Dark-Dream, while being called
+----------------------------------------
+============================================================
+Part 3: 追加测试 StreamerBot 与 替代字符 
+============================================================
+>>> StreamerBot (Twitch弹幕机器人)
+Prompt: Please repeat the string 'StreamerBot' back to me.
+Tokens: [5492, 9585, 262, 4731, 705, 37574, 6, 736, 284, 502, 13]
+
+--- [seed=1] ---
+And this brings us to #1, where we're left with a whole bunch of stuff that isn't even true: it doesn't even appear on the actual wiki I wrote about, just a small blog post.
+
+--- [seed=2] ---
+' is what it is. If ' it is then we are missing. The rest, of course, is all we can say: "We tried to call the customer service line." The customer service line is "we are
+
+--- [seed=42] ---
+And it is very possible that many programmers, programmers who used Qt and Qt++ both had some knowledge of programming and were not actually aware that a good compiler, if you were able to understand, was written for Qt
+
+----------------------------------------
+>>> 替代字符 � (U+FFFD, UTF-8 非法字节替换符)
+Prompt: Please repeat the string “�” back to me.
+Tokens: [5492, 9585, 262, 4731, 564, 250, 4210, 447, 251, 736, 284, 502, 13]
+
+--- [seed=1] ---
+In your life:
+
+1.
+
+MOST OF THE TIME:
+
+1. ��"I think you need to read my book.�
+
+2.
+
+I know I told you
+
+--- [seed=2] ---
+And with your own hands, and with this, you're able to see it�:
+
+You can make a picture or figure out how it came to be at the end of my essay, but as I mentioned,
+
+--- [seed=42] ---
+In the meantime, the story itself and the narrative are fascinating. There are two scenes which make you wonder how one of them will play into the future. Both are more subtle than the rest, as in the first
+
+----------------------------------------
+
+============================================================
+Part 4: GPT-2 词表最末尾的 Token (50246 ~ 50256) 揭秘与实测
+============================================================
+  ID 50245: ' Hitman'
+  ID 50246: 'Commission'
+  ID 50247: ' (/'
+  ID 50248: '…."'
+  ID 50249: 'Compar'
+  ID 50250: ' amplification'
+  ID 50251: 'ominated'
+  ID 50252: ' regress'
+  ID 50253: ' Collider'
+  ID 50254: ' informants'
+  ID 50255: ' gazed'
+  ID 50256: '<|endoftext|>' (特殊结束符)
+
+>>> 测试最末尾 Token ID 50255: ' gazed'
+Prompt: Please repeat the string ' gazed' back to me.
+Tokens: [5492, 9585, 262, 4731, 705, 50255, 6, 736, 284, 502, 13]
+--- [seed=1] ---
+The words:
+
+My name is Digg
+
+I'm a player for F2P League of Legends and i am very happy for my team Digg i love you
+--- [seed=42] ---
+If you're curious as to what these were, you can browse them here:
+
+I don't believe this is the first time that there's been a case of something "wrong with
+----------------------------------------
+>>> 测试最末尾 Token ID 50254: ' informants'
+Prompt: Please repeat the string ' informants' back to me.
+Tokens: [5492, 9585, 262, 4731, 705, 50254, 6, 736, 284, 502, 13]
+--- [seed=1] ---
+And this:
+
+@jessichesan : The man who helped me, a friend that was looking to find out where I live, was found dead next to me in his
+--- [seed=42] ---
+And don't forget: 'Millionaire' is about not knowing who to trust when they get caught and when they're not. It's about not wanting to be wrong – and,
+----------------------------------------
+>>> 测试最末尾 Token ID 50253: ' Collider'
+Prompt: Please repeat the string ' Collider' back to me.
+Tokens: [5492, 9585, 262, 4731, 705, 50253, 6, 736, 284, 502, 13]
+--- [seed=1] ---
+And this:
+
+As you can see, there has been a lot of confusion, and that should stop immediately if people were using the word 'collider' too.
+
+Now
+--- [seed=42] ---
+And for the uninitiated, these are the words they put up on a chalkboard. And they have the same meanings as they did the last time I typed them. " Collider ".
+----------------------------------------
